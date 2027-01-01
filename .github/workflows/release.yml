@@ -1,0 +1,47 @@
+name: Publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v0.6.5"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create release and upload installer package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          test -f "dist/Netflow-v0.6.5-win-x64.zip"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "dist/Netflow-v0.6.5-win-x64.zip" --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              "dist/Netflow-v0.6.5-win-x64.zip#Netflow v0.6.5 Windows x64 安装包" \
+              --title "Netflow v0.6.5" \
+              --notes-file ".github/release-notes-v0.6.5.md" \
+              --target "$(git rev-parse HEAD)" \
+              --latest
+          fi
+
+      - name: Verify release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: gh release view "$RELEASE_TAG" --json url,assets
