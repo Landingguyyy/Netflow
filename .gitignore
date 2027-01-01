@@ -1,0 +1,19 @@
+# Build output
+/bin/
+/obj/
+
+# Local release packages (published separately on GitHub Releases)
+/release/
+
+# Local tooling / session state
+/.memsearch/
+/preview/
+/preview/.edge-profile*/
+/preview/.edge-test-profile*/
+
+# IDE / OS files
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
